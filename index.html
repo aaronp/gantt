@@ -1926,11 +1926,12 @@ class Component extends DCLogic {
       const intNum = (e) => { const v = e.target.value; return v === '' || v === '-' ? null : parseInt(v, 10); };
       return {
         kind: fixed ? 'Fixed task' : 'Relative task',
-        name: selT.name, hasNameError: !!s.nameError, nameError: s.nameError || '',
+        /* While invalid, show what was typed (the doc keeps the last valid name). */
+        name: s.nameError ? s.nameDraft : selT.name, hasNameError: !!s.nameError, nameError: s.nameError || '',
         onName: (e) => {
           const v = e.target.value;
-          if (v.includes('`')) { this.setState({ nameError: 'Names can’t contain backticks — they delimit attributes.' }); return; }
-          if (!v.trim()) { this.setState({ nameError: 'A task needs a name.' }); return; }
+          if (v.includes('`')) { this.setState({ nameError: 'Names can’t contain backticks — they delimit attributes.', nameDraft: v }); return; }
+          if (!v.trim()) { this.setState({ nameError: 'A task needs a name.', nameDraft: v }); return; }
           this.commit(G.ops.patch(s.doc, selT.id, { name: v }), `name:${selT.id}`, { nameError: null });
         },
         desc: selT.desc, isWrite: s.descTab === 'write', isPreview: s.descTab === 'preview',
